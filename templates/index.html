@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Deer Age Group Estimation</title>
+  <!-- Clean, readable, and highly legible fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      /* Exceptionally vibrant, colorful, and playful palette */
+      --primary: #7F00FF;    /* Bright Purple */
+      --secondary: #FF007F;  /* Bright Pink */
+      --tertiary: #00E5FF;   /* Vibrant Cyan */
+      --success: #00E676;    /* Bright Green */
+      --warning: #FFC400;    /* Vibrant Yellow/Orange */
+      
+      --text-main: #1F1F1F;
+      --text-light: #5A5A5A;
+
+      --forest: #1a3d2b;
+      --moss: #2d6a4f;
+      --sage: #52b788;
+      --lime: #95d5b2;
+      --amber: #f4a261;
+      --gold: #e9c46a;
+      --rust: #e76f51;
+      --cream: #fefae0;
+      --white: #ffffff;
+      --card-bg: rgba(255,255,255,0.92);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: var(--forest);
+      color: var(--text-main);
+      overflow-x: hidden;
+      position: relative;
+      zoom: 0.8;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(82,183,136,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(233,196,106,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 60% 80%, rgba(231,111,81,0.1) 0%, transparent 50%),
+        linear-gradient(135deg, #0d2318 0%, #1a3d2b 40%, #1f4d35 100%);
+      z-index: 0;
+      animation: bgPulse 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgPulse {
+      from { opacity: 1; }
+      to { opacity: 0.85; }
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+      animation: float linear infinite;
+    }
+    @keyframes float {
+      0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+      10%  { opacity: 0.15; }
+      90%  { opacity: 0.15; }
+      100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 60px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      animation: slideDown 0.7s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--tertiary), var(--success));
+      color: #000;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      border-radius: 50px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 15px rgba(0, 229, 255, 0.4);
+    }
+
+    h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4.2rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+    }
+    h1 span {
+      color: #FFC400;
+      display: inline-block;
+    }
+
+    .subtitle {
+      margin-top: 15px;
+      color: #FFF;
+      font-size: 1.25rem;
+      font-weight: 500;
+      text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 30px;
+      width: 100%;
+      max-width: 800px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 4px rgba(255,255,255,0.1);
+      animation: fadeUp 0.8s 0.15s cubic-bezier(.22,1,.36,1) both;
+      padding-bottom: 20px;
+    }
+
+    .section-upload, .section-camera {
+      padding: 35px 40px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 25px;
+    }
+
+    .icon-pill {
+      width: 45px;
+      height: 45px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      color: white;
+    }
+    .upload-pill { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+    .cam-pill { background: linear-gradient(135deg, var(--tertiary), var(--success)); }
+
+    /* Upload Area */
+    .drop-zone {
+      border: 3px dashed var(--primary);
+      border-radius: 20px;
+      background: rgba(127, 0, 255, 0.04);
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    
+    .drop-zone:hover {
+      border-color: var(--secondary);
+      background: rgba(255, 0, 127, 0.08);
+      transform: scale(1.02);
+    }
+
+    input[type="file"] {
+      display: none; 
+    }
+
+    /* Highly visible upload button */
+    .btn-browse {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 14px 28px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 1.15rem;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(255, 0, 127, 0.3);
+      transition: all 0.2s;
+    }
+    
+    .btn-browse:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 0, 127, 0.5);
+    }
+
+    .drop-text {
+      font-weight: 600;
+      color: var(--text-light);
+      font-size: 1.15rem;
+      margin-top: 15px;
+    }
+
+    #file-name-display {
+      margin-top: 15px;
+      font-size: 1.05rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Preview images */
+    #preview-wrap { display: none; margin-top: 20px; text-align: center; }
+    #preview-wrap img, .server-preview img {
+      max-height: 250px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      border: 4px solid white;
+    }
+
+    /* Server-rendered previously uploaded image preview */
+    .server-preview {
+      text-align: center;
+      margin: 10px 40px;
+      padding: 20px;
+      background: rgba(0,0,0,0.03);
+      border-radius: 15px;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+    .server-preview h3 {
+      font-family: 'Poppins', sans-serif;
+      margin-bottom: 15px;
+      color: var(--text-main);
+    }
+
+    .btn-predict {
+      margin-top: 25px;
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(90deg, var(--success), #00BFA5);
+      color: white;
+      border: none;
+      border-radius: 15px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 25px rgba(0, 230, 118, 0.4);
+    }
+    .btn-predict:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0, 230, 118, 0.6); }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 10px 44px;
+        color: var(--text-light);
+        font-weight: bold;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.1rem;
+    }
+    .divider::before, .divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 3px dashed rgba(0,0,0,0.1);
+    }
+
+    /* Camera Section */
+    .cam-container {
+      border-radius: 15px;
+      overflow: hidden;
+      background: #1e1e1e;
+      position: relative;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid #eee;
+    }
+    .cam-placeholder { color: rgba(255,255,255,0.6); text-align: center; font-size: 1.15rem; font-family: 'Inter'; font-weight: 500;}
+    video { width: 100%; border-radius: 15px; display: none; }
+    #canvas { display: none; }
+
+    .cam-controls { display: flex; gap: 15px; margin-top: 20px; }
+    .btn-cam {
+      flex: 1; padding: 15px; border: none; border-radius: 12px;
+      font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1.05rem;
+      cursor: pointer; transition: all 0.2s; color: white;
+    }
+    .btn-cam-start { background: linear-gradient(90deg, var(--tertiary), #00B8D4); box-shadow: 0 5px 15px rgba(0, 229, 255, 0.3); }
+    .btn-cam-capture { background: linear-gradient(90deg, var(--warning), #FF9100); box-shadow: 0 5px 15px rgba(255, 196, 0, 0.3); }
+    .btn-cam-predict { background: linear-gradient(90deg, var(--secondary), #E91E63); box-shadow: 0 5px 15px rgba(255, 0, 127, 0.3); }
+    .btn-cam:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+    /* Result Box Colored brightly! */
+    #result-box {
+      margin: 30px 40px;
+      padding: 35px 30px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 20px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(127, 0, 255, 0.4);
+      animation: popIn 0.5s cubic-bezier(.22,1,.36,1);
+    }
+    
+    #result-box .result-label {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.9);
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+    }
+    
+    #result-box .result-value {
+      font-family: 'Poppins', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--success);
+      text-shadow: 0px 4px 15px rgba(0,0,0,0.3);
+      margin: 15px 0;
+    }
+
+    /* Chatbot Box */
+    .chatbot-container {
+      margin: 0 40px 30px;
+      background: #F8F9FA;
+      border-radius: 20px;
+      padding: 25px;
+      border: 3px solid #EAEAEA;
+      display: flex;
+      flex-direction: column;
+      height: 480px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+    
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 3px dashed #D0D0D0;
+    }
+    
+    .chat-header h3 {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      color: var(--primary);
+      font-size: 1.5rem;
+    }
+    
+    .chat-messages {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 10px 15px 10px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .message {
+      padding: 16px 22px;
+      border-radius: 20px;
+      max-width: 85%;
+      font-size: 1.1rem;
+      line-height: 1.55;
+      font-weight: 500;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    
+    .user-message {
+      background: linear-gradient(135deg, var(--tertiary), #00A8FF);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 5px;
+    }
+    
+    .bot-message {
+      background: white;
+      color: var(--text-main);
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+      border: 1px solid #ddd;
+    }
+    
+    .chat-input-area {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+    }
+    
+    .chat-input-area input {
+      flex-grow: 1;
+      padding: 16px 22px;
+      border-radius: 30px;
+      border: 2px solid #ccc;
+      background: white;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 1.1rem;
+      outline: none;
+      transition: all 0.3s;
+    }
+    
+    .chat-input-area input:focus { border-color: var(--primary); }
+    
+    .chat-input-area button {
+      padding: 14px 28px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 1.3rem;
+      transition: all 0.2s;
+    }
+    
+    .chat-input-area button:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,0,127,0.3); }
+
+    @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+  </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="wrapper">
+
+  <div class="header">
+    <div class="badge">🦌 AI-Powered Wildlife Tool</div>
+    <h1>Deer Age Group<br><span>Estimation</span></h1>
+    <p class="subtitle">Upload or scan a deer image to confidently predict its age group</p>
+  </div>
+
+  <div class="card">
+
+    <!-- Upload Section -->
+    <div class="section-upload">
+      <div class="section-label">
+        <div class="icon-pill upload-pill"><i class="fa-solid fa-folder-open"></i></div>
+        Upload an Image
+      </div>
+
+      <form id="upload-form" action="/" method="post" enctype="multipart/form-data">
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+          <input type="file" name="file" id="file-input" accept="image/*" />
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size: 3.5rem; color: var(--primary);"></i>
+          <div class="drop-text">Drag & drop your deer image here</div>
+          
+          <!-- Explicit Upload visible Button -->
+          <span class="btn-browse"><i class="fa-solid fa-plus"></i> Browse File</span>
+          
+          <div id="file-name-display"></div>
+        </div>
+        
+        <div id="preview-wrap">
+          <img id="preview-img" src="" alt="Client Preview" />
+        </div>
+        
+        <button type="submit" class="btn-predict">
+          <span>⚡ Predict Uploaded Image</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="divider">OR USE YOUR CAMERA</div>
+
+    <!-- Camera Section -->
+    <div class="section-camera">
+      <div class="section-label">
+        <div class="icon-pill cam-pill"><i class="fa-solid fa-camera"></i></div>
+        Scan Using Camera
+      </div>
+
+      <div class="cam-container" id="cam-container">
+        <div class="cam-placeholder" id="cam-placeholder">
+          <i class="fa-solid fa-camera-retro" style="font-size: 3.5rem; margin-bottom: 10px; display: block;"></i>
+          <p>Camera feed will appear here</p>
+        </div>
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas"></canvas>
+      </div>
+
+      <div class="cam-controls">
+        <button class="btn-cam btn-cam-start" onclick="startCamera()"><i class="fa-solid fa-video"></i> Start Camera</button>
+        <button class="btn-cam btn-cam-capture" onclick="captureFrame()"><i class="fa-solid fa-camera"></i> Capture</button>
+        <button class="btn-cam btn-cam-predict" onclick="predictCapture()"><i class="fa-solid fa-bolt"></i> Predict</button>
+      </div>
+    </div>
+
+    {% if prediction %}
+    
+    {% if img_path %}
+    <!-- Server Side Upload Preview Image restored! -->
+    <div class="server-preview">
+        <h3><i class="fa-solid fa-image"></i> Processed Image</h3>
+        <img src="{{ img_path }}" alt="Processed Deer Image">
+    </div>
+    {% endif %}
+
+    <!-- Result Box -->
+    <div id="result-box">
+      <div class="result-label">Predicted Age Group</div>
+      <div class="result-value" id="result-text">{{ prediction }}</div>
+      <div style="font-size: 1.25rem; margin-top: 10px; font-weight: 700;">Confidence Score: {{ confidence }}%</div>
+    </div>
+
+    <!-- Chatbot UI -->
+    <div class="chatbot-container">
+        <div class="chat-header">
+            <h3><i class="fa-solid fa-robot"></i> Ask AI about this Deer</h3>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot-message">
+                Hi! Based on the image, this deer appears to be a <strong id="deer-age-group">{{ prediction }}</strong>. Do you have any questions about its diet, habitat, or behaviors?
+            </div>
+        </div>
+        <div class="typing-indicator" id="typing-indicator" style="display: none; font-style: italic; color: #888; font-size: 1rem; margin-left: 10px;">AI is researching...</div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Type your wildlife question here..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+  // ── Floating particles ──────────────────────────────────────────────────────
+  const container = document.getElementById('particles');
+  const colors = ['#52b788','#95d5b2','#e9c46a','#f4a261','#e76f51'];
+  if (container) {
+    for (let i = 0; i < 22; i++) {
+        const p = document.createElement('div');
+        const size = Math.random() * 60 + 20;
+        p.className = 'particle';
+        p.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random() * 100}%;
+        background:${colors[Math.floor(Math.random() * colors.length)]};
+        animation-duration:${Math.random() * 18 + 12}s;
+        animation-delay:${Math.random() * 10}s;
+        `;
+        container.appendChild(p);
+    }
+  }
+
+  // File upload & client preview logic
+  const fileInput = document.getElementById('file-input');
+  const dropZone  = document.getElementById('drop-zone');
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    document.getElementById('file-name-display').textContent = "Selected: " + file.name;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('preview-img').src = e.target.result;
+      document.getElementById('preview-wrap').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.style.transform = 'scale(1.02)'; });
+  dropZone.addEventListener('dragleave', ()  => dropZone.style.transform = 'scale(1)');
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.style.transform = 'scale(1)';
+    fileInput.files = e.dataTransfer.files;
+    fileInput.dispatchEvent(new Event('change'));
+  });
+
+  // Camera Logic
+  let stream, capturedBlob;
+
+  async function startCamera() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const video = document.getElementById('video');
+      video.srcObject = stream;
+      video.style.display = 'block';
+      document.getElementById('cam-placeholder').style.display = 'none';
+      
+      const resultBox = document.getElementById('result-box');
+      if (resultBox) resultBox.style.display = 'none';
+      const chatBox = document.querySelector('.chatbot-container');
+      if (chatBox) chatBox.style.display = 'none';
+      const serverPreview = document.querySelector('.server-preview');
+      if (serverPreview) serverPreview.style.display = 'none';
+    } catch (e) {
+      alert('Could not access camera: ' + e.message);
+    }
+  }
+
+  function captureFrame() {
+    const video  = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    canvas.width  = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    
+    canvas.toBlob(blob => { capturedBlob = blob; }, 'image/jpeg');
+    
+    video.style.display = 'none';
+    const img = new Image();
+    img.src = canvas.toDataURL('image/jpeg');
+    img.style.cssText = 'width:100%;border-radius:15px;';
+    const cc = document.getElementById('cam-container');
+    cc.querySelectorAll('img').forEach(el => el.remove());
+    cc.appendChild(img);
+  }
+
+  async function predictCapture() {
+    if (!capturedBlob) { alert('Please capture an image first.'); return; }
+    
+    const reader = new FileReader();
+    reader.readAsDataURL(capturedBlob);
+    reader.onloadend = function() {
+        const base64data = reader.result;
+        
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/';
+        
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'camera_image';
+        input.value = base64data;
+        
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+    }
+  }
+
+  // Chatbot logic
+  function handleKeyPress(e) {
+      if (e.key === 'Enter') {
+          sendMessage();
+      }
+  }
+
+  async function sendMessage() {
+      const inputField = document.getElementById('chat-input');
+      const messageText = inputField.value.trim();
+      if (!messageText) return;
+
+      const prediction = document.getElementById('deer-age-group').innerText;
+      appendMessage(messageText, 'user');
+      inputField.value = '';
+      document.getElementById('typing-indicator').style.display = 'block';
+
+      try {
+          const response = await fetch('/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ message: messageText, prediction: prediction }),
+          });
+
+          const data = await response.json();
+          document.getElementById('typing-indicator').style.display = 'none';
+
+          if (response.ok) {
+              appendMessage(data.reply, 'bot');
+          } else {
+              appendMessage('Error: ' + data.error, 'bot');
+          }
+      } catch (error) {
+          document.getElementById('typing-indicator').style.display = 'none';
+          appendMessage('Failed to communicate with AI.', 'bot');
+      }
+  }
+
+  function appendMessage(text, sender) {
+      const messagesContainer = document.getElementById('chat-messages');
+      const msgDiv = document.createElement('div');
+      msgDiv.classList.add('message');
+      msgDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
+      
+      if (sender === 'bot') {
+          msgDiv.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      } else {
+          msgDiv.textContent = text;
+      }
+
+      messagesContainer.appendChild(msgDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+</script>
+</body>
+</html>
